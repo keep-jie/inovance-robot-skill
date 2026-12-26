@@ -4,7 +4,7 @@
 
 把基准、修改后的草案和单独写好的变更单放在一起，按 ID 核对。即使目标点存在、显示名也对，工具仍能发现步骤选错了对象。适合想在程序评审时先核对点名和引用关系的人。
 
-**v0.1.0-rc.2 · 离线预览**　独立社区项目，与厂商无隶属关系。当前只支持自定义 JSON 表，不能直接打开或生成 InoRobotLab 原生工程。采用 [MIT 许可证](LICENSE)，署名 keep-jie。
+**v0.1.0-rc.3 · 离线预览**　独立社区项目，与厂商无隶属关系。当前只支持自定义 JSON 表，不能直接打开或生成 InoRobotLab 原生工程。采用 [MIT 许可证](LICENSE)，署名 keep-jie。
 
 ## 不装软件，先试一道题
 
@@ -40,7 +40,7 @@ py -3 -B -X utf8 scripts/check.py --demo
 python3 -B -X utf8 scripts/check.py --demo
 ```
 
-**看到最后一行“演示符合预期 5/5”就跑通了。** 前三次拦截是故意放入的错例。下面统一用 `python` 表示你刚才验证成功的 Python 启动命令。
+**看到最后一行“演示符合预期 5/5”就跑通了。** 前三次拦截是故意放入的错例。下面每一步都按系统列出了命令，**只复制与你的系统对应的那一条**。
 
 | 情形 | 应看到的结果 | 复核位置 |
 | --- | --- | --- |
@@ -52,10 +52,18 @@ python3 -B -X utf8 scripts/check.py --demo
 
 ## 查看错误和修正
 
-分开运行下面两条命令。先检查错误草案。
+### 第一步 · 检查错误草案
+
+**Windows**
+
+```powershell
+py -3 -B -X utf8 scripts/check.py examples/base.json examples/wrong.json examples/plan.json
+```
+
+**macOS 或 Linux**
 
 ```sh
-python -B -X utf8 scripts/check.py examples/base.json examples/wrong.json examples/plan.json
+python3 -B -X utf8 scripts/check.py examples/base.json examples/wrong.json examples/plan.json
 ```
 
 ```text
@@ -64,10 +72,20 @@ python -B -X utf8 scripts/check.py examples/base.json examples/wrong.json exampl
   同名错引，基准中两个点同名但 ID 不同
 ```
 
-只换成修正版，基准和独立变更单均保留。看到“符合”就表示七个字段均满足清单。
+### 第二步 · 保留基准和变更单，只换成修正版
+
+看到“符合”就表示七个字段均满足清单。
+
+**Windows**
+
+```powershell
+py -3 -B -X utf8 scripts/check.py examples/base.json examples/fixed.json examples/plan.json
+```
+
+**macOS 或 Linux**
 
 ```sh
-python -B -X utf8 scripts/check.py examples/base.json examples/fixed.json examples/plan.json
+python3 -B -X utf8 scripts/check.py examples/base.json examples/fixed.json examples/plan.json
 ```
 
 ```text
@@ -84,18 +102,41 @@ python -B -X utf8 scripts/check.py examples/base.json examples/fixed.json exampl
 
 要练习这一步，在解压目录下新建名为“我的 复核”的文件夹。将 `examples` 里的 `base.json`、`fixed.json` 和 `plan.json` 复制进新文件夹，依次改名为 `基准.json`、`草案.json` 和 `变更单.json`。确保文件名只含一个 .json 后缀。终端仍停留在能看到 README 的那一层。
 
-```sh
-python -B -X utf8 scripts/check.py --project paper-moon "我的 复核/基准.json" "我的 复核/草案.json" "我的 复核/变更单.json"
+**Windows**
+
+```powershell
+py -3 -B -X utf8 scripts/check.py --project paper-moon "我的 复核/基准.json" "我的 复核/草案.json" "我的 复核/变更单.json"
 ```
 
-换用其他工程时，请将 `paper-moon` 改为你独立确认的工程标识，并替换三个路径。相对路径从终端当前目录开始计算。含空格的路径要逐个加英文双引号。优先使用完整路径，运行后再核对报告中的工程名和版本。若指定工程不符，请先排查是否选错副本。
+**macOS 或 Linux**
+
+```sh
+python3 -B -X utf8 scripts/check.py --project paper-moon "我的 复核/基准.json" "我的 复核/草案.json" "我的 复核/变更单.json"
+```
+
+`--project` 只写一次，请用完整拼写。选择工程时，先从任务要求确认工程标识，再看三份文件的 `project` 是否一致。换用其他工程时，请将 `paper-moon` 改为你独立确认的工程标识，并替换三个路径。相对路径从终端当前目录开始计算。含空格的路径要逐个加英文双引号。优先使用完整路径，运行后再核对报告中的工程名和版本。若指定工程不符，请先排查是否选错副本。
 
 | 遇到的提示 | 下一步 |
 | --- | --- |
 | 终端找不到 scripts/check.py | 回到能看到 scripts 文件夹的目录，确认已经解压 |
 | 找不到第几份文件 | 检查所在目录、双引号和隐藏的扩展名 |
 | JSON 第几行第几列 | 核对该位置及上一行的逗号、双引号和括号 |
-| 已改对仍待核 | 部分清单只证明列出的要求。补齐独立依据后再核对 |
+| 工程不一致 | 核对三份文件的 project，再核对命令中的 --project。不同工程请分开检查 |
+| target 格式错误或引用缺失 | 填写 points 里的 id，例如 moon-east。同名的“星幕”不能区分两个点 |
+| 已改对仍待核 | 对照“依据覆盖”查看还缺多少项。局部清单仍须补齐独立依据 |
+
+### 为什么扫描了 7 个字段，仍然待核？
+
+按[局部变更单示例](references/format.md)明确要求改开场、保留观月。用修正版核对时会看到以下内容。
+
+```text
+[待核] paper-moon r1 → r2 · 检查 7 个字段
+  依据覆盖 2/7 个字段，未覆盖 5 个
+  已按要求保留 cue-show.target = "moon-west"
+  变更单只覆盖部分范围，需补齐依据
+```
+
+如果删去保留观月的要求，依据覆盖会降到 1/7。草案没改动这一项，也无法证明你确实要求保留它。
 
 ## 交给 AI 复核
 
@@ -111,8 +152,16 @@ python -B -X utf8 scripts/check.py --project paper-moon "我的 复核/基准.js
 
 ## 自测与反馈
 
+**Windows**
+
+```powershell
+py -3 -B -X utf8 -m unittest discover -s tests -v
+```
+
+**macOS 或 Linux**
+
 ```sh
-python -B -X utf8 -m unittest discover -s tests -v
+python3 -B -X utf8 -m unittest discover -s tests -v
 ```
 
 查看 [版本记录](CHANGELOG.md) 和 [虚构复现模板](CONTRIBUTING.md)。
