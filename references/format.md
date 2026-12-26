@@ -41,15 +41,15 @@
 }
 ```
 
-此时即使已知要求全部符合，总体仍待核。若误改明确保留的观月步骤，则报告 `keep_changed` 并拦截。不要为得到通过而把 partial 改成 complete。
+此时即使已知要求全部符合，总体仍待核。若误改明确保留的观月步骤，则报告 `keep_changed` 并拦截。即使列满所有字段，只要仍标记 partial，就需独立确认范围是否完整。不要为得到通过而把 partial 改成 complete。
 
 ## 看懂报告
 
 ```sh
-python -B -X utf8 scripts/check.py examples/base.json examples/wrong.json examples/plan.json --json
+python3 -B -X utf8 scripts/check.py examples/base.json examples/wrong.json examples/plan.json --json
 ```
 
-附加 `--project 工程标识` 可以限定三份表所属的工程。核对自备数据时建议始终指定。相对路径按启动命令时的当前文件夹解释，不会在别处搜寻同名数据。这个选项不能与 `--demo` 一起用。
+Windows 可将命令开头的 `python3` 换成 `py -3`。附加一次 `--project 工程标识` 可以限定三份表所属的工程，不接受重复选项或缩写。核对自备数据时建议始终指定。相对路径按启动命令时的当前文件夹解释，不会在别处搜寻同名数据。这个选项不能与 `--demo` 一起用。
 
 | 退出码 | status | 含义 |
 | --- | --- | --- |
@@ -57,7 +57,16 @@ python -B -X utf8 scripts/check.py examples/base.json examples/wrong.json exampl
 | 2 | blocked | 输入无效或查到明确问题 |
 | 3 | pending | 没查到明确问题，但仍缺部分依据 |
 
-`findings` 是问题列表。能比较时还会返回工程、版本与 `checked`。每个点检查一个名称，每个步骤检查名称和目标，共三点两步骤时为七个字段。无法开始比较时，先报告首个 `invalid`，更正输入后重跑。命令参数本身错误时终端返回用法提示。
+`findings` 是问题列表。能比较时还会返回工程、版本与 `checked`。每个点检查一个名称，每个步骤检查名称和目标，共三点两步骤时为七个字段。无法开始比较时，先报告首个 `invalid`，更正输入后重跑。重复指定工程、缩写、文件个数不对或漏填工程 ID 时，加 `--json` 会返回 `blocked` 和 `invalid`，退出 2。若进程没有返回有效报告，请按未验证处理。
+
+| 报告字段 | 怎么读 |
+| --- | --- |
+| `coverage` | 沿用变更单的 complete 或 partial。partial 始终不能判为符合 |
+| `checked` | 扫描过的字段总数，与依据是否齐全无关 |
+| `covered` | 有明确要求的字段数，含违反要求的字段。完整清单对未列项要求保持原值，局部清单仅计算列出的字段 |
+| `preserved` | 局部清单中明确要求且实际保留的字段，每项有 id、field、value。完整清单返回空数组 |
+
+例如上方局部清单与修正版比较，扫描 7 项，依据覆盖 2 项，其余 5 项待核。观月若被改动，会出现 keep_changed，并从 preserved 中移除。
 
 - `same_name` 表示错选了基准里与要求点同名的另一个点。`wrong` 表示其他错改，`missed` 表示仍为原值，`extra` 表示完整清单外的改动。
 - `broken` 表示草案引用不存在的点，优先于其他字段诊断。`partial` 表示范围不全，`unverified` 表示未覆盖字段发生了变化，要求值为 `null`。任何已知错误均使整体拦截。
