@@ -1,0 +1,9 @@
+{
+  "project": "paper-moon",
+  "source": "r1",
+  "destination": "r2",
+  "coverage": "complete",
+  "changes": [
+    {"id": "cue-open", "field": "target", "old": "foyer", "expected": "moon-east"}
+  ]
+}

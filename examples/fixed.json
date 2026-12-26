@@ -1,0 +1,13 @@
+{
+  "project": "paper-moon",
+  "version": "r2",
+  "points": [
+    {"id": "moon-west", "name": "星幕"},
+    {"id": "moon-east", "name": "星幕"},
+    {"id": "foyer", "name": "序厅"}
+  ],
+  "steps": [
+    {"id": "cue-open", "name": "开场", "target": "moon-east"},
+    {"id": "cue-show", "name": "观月", "target": "moon-west"}
+  ]
+}
